@@ -717,6 +717,7 @@ function renderDias(){
       '<span class="dia-qtd">'+dA.length+' DDA'+(pA.length?' · '+pA.length+' PIX':'')+'</span>'+
       (aAl.length?'<span class="dia-qtd alerta">🚨 '+aAl.length+'</span>':'')+
       '</button>'+
+      '<button class="btn" style="padding:3px 9px;font-size:12px" title="Excluir o dia inteiro" data-del-dia="'+d+'">🗑 Excluir dia</button>'+
       '<div class="dia-res"><div class="dia-total">DDA: '+fmt(tPag)+(tPix?' · PIX: '+fmt(tPix):'')+'</div>'+
       '<div class="dia-sub">'+(tNao>0.005?'Não pagar DDA: '+fmt(tNao):'DDA todo marcado')+'</div></div></div>'+
       '<div class="dia-body">'+alHtml+
@@ -1208,6 +1209,14 @@ on('lista-dias','click',e=>{
     document.querySelectorAll('.tab').forEach(x=>x.classList.remove('ativo'));
     document.querySelectorAll('.painel').forEach(x=>x.classList.remove('ativo'));
     document.querySelector('[data-tab="pix"]').classList.add('ativo');$('p-pix').classList.add('ativo');renderPreview();return;
+  }
+  const dx=e.target.closest('[data-del-dia]');
+  if(dx){
+    e.stopPropagation();const d=dx.dataset.delDia;
+    const nD=dda.filter(x=>x.date===d).length,nP=pix.filter(x=>x.date===d).length,nA=alerts.filter(x=>x.date===d).length;
+    if(!confirm('Excluir o dia '+fmtD(d)+' inteiro?\n\n'+nD+' DDA, '+nP+' PIX e '+nA+' alerta(s) serão apagados.\nEssa ação não pode ser desfeita.'))return;
+    dda=dda.filter(x=>x.date!==d);pix=pix.filter(x=>x.date!==d);alerts=alerts.filter(x=>x.date!==d);
+    saveState();renderAll();return;
   }
   const dc=e.target.closest('[data-dia-chk]');
   if(dc){e.stopPropagation();const d=dc.dataset.diaChk,arr=dda.filter(x=>x.date===d),todos=arr.every(x=>x.pagar);arr.forEach(x=>x.pagar=!todos);saveState();renderAll();return;}
