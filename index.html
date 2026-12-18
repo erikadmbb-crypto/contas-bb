@@ -1341,4 +1341,66 @@ document.getElementById('btn-copy-pix').onclick=function(){
   o.aD.forEach(function(x){const ch=x.chave||getKeyCh(x.ben)||'';if(ch)lin.push(x.ben+' | '+ch);});
   o.aP.forEach(function(p){const ch=p.chave||getKeyCh(p.ben)||'';if(ch)lin.push(p.ben+' | '+ch);});
   if(!lin.length){alert('Nenhuma chave PIX neste dia.');return;}
-  if(navigator.clipboard)navigator
+  if(navigator.clipboard)navigator.clipboard.writeText(lin.join('\n')).then(function(){alert('Chaves copiadas:\n\n'+lin.join('\n'));});
+  else alert(lin.join('\n'));
+};
+
+document.getElementById('btn-imp').onclick=function(){document.getElementById('file-imp').click();};
+document.getElementById('file-imp').onchange=function(e){
+  const f=e.target.files[0];if(!f)return;
+  const mm=minMax();
+  const dp=document.getElementById('imp-data').value||mm[1]||isoDate(new Date().toISOString().slice(0,10));
+  const sub=document.getElementById('chk-sub').checked,name=f.name.toLowerCase();
+  document.getElementById('imp-msg').textContent='';document.getElementById('pdf-msg').textContent='';
+  if(name.endsWith('.pdf')){
+    loadPdfJs(function(ok){
+      if(!ok||!window.pdfjsLib){alert('Sem conexão para carregar o leitor de PDF.');return;}
+      const r=new FileReader();
+      r.onload=function(ev){lerPdf(ev.target.result).then(function(parsed){processarImportacaoPdf(parsed,sub);}).catch(function(err){alert('Erro ao ler o PDF: '+err.message);});};
+      r.readAsArrayBuffer(f);
+    });
+  }else if(name.endsWith('.csv')){
+    const r=new FileReader();r.onload=function(ev){importar(parseCSV(ev.target.result),dp,sub);};r.readAsText(f,'UTF-8');
+  }else{
+    loadXLSX(function(ok){
+      if(!ok||!window.XLSX){alert('Sem conexão para ler .xlsx. Salve como .csv e importe.');return;}
+      const r=new FileReader();
+      r.onload=function(ev){
+        try{
+          const wb=XLSX.read(new Uint8Array(ev.target.result),{type:'array',cellDates:true});
+          const ws=wb.Sheets[wb.SheetNames[0]];
+          importar(XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null}),dp,sub);
+        }catch(err){alert('Erro ao ler: '+err.message);}
+      };
+      r.readAsArrayBuffer(f);
+    });
+  }
+  e.target.value='';
+};
+document.getElementById('btn-reset').onclick=function(){
+  if(!confirm('Restaurar os dados iniciais desta empresa?'))return;
+  dda=parseRaw();pix=[];keys=[];alerts=[];
+  saveState();
+  const mm=minMax();
+  document.getElementById('f-ini').value=mm[0];document.getElementById('f-fim').value=mm[1];document.getElementById('exp-data').value=mm[1];renderAll();
+};
+
+/* INICIALIZAÇÃO (PRESERVA TUDO) */
+initEmpresas();
+loadCurEmpresa();
+initGlobalCats();
+updCats();
+(function(){
+  const mm=minMax();
+  document.getElementById('f-ini').value=mm[0];
+  document.getElementById('f-fim').value=mm[1];
+  document.getElementById('exp-data').value=mm[1];
+  document.getElementById('imp-data').value=mm[1];
+  document.getElementById('dda-data').value=mm[1];
+  document.getElementById('pix-data').value=mm[1];
+  document.getElementById('al-data').value=mm[1];
+})();
+renderAll();
+</script>
+</body>
+</html>
