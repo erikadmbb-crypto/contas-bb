@@ -692,7 +692,7 @@ function renderDias(){
           '<td>'+esc(x.ben)+'</td>'+
           '<td style="width:185px"><select class="cat-inline" data-dda-cat="'+x.id+'">'+catOpts(x.cat||'DDA',false)+'</select>'+(x.doc?'<div><span class="doc-tag">'+esc(x.doc)+'</span></div>':'')+'</td>'+
           '<td class="num vcell"><b>'+(x.val==null?'—':fmt(x.val))+'</b></td>'+
-          '<td>'+(ch?'<span class="pix-chave">'+esc(ch)+'</span>':'')+'</td>'+
+          '<td style="width:200px"><input type="text" list="dl-chave" data-dda-chave="'+x.id+'" value="'+esc(ch)+'" placeholder="Chave PIX" style="width:100%;font-size:12px;padding:3px 6px;font-family:Menlo,Consolas,monospace"></td>'+
           '<td style="width:115px;white-space:nowrap">'+(x.pagar?'<span class="badge b-pagar">Vou pagar</span>':'<span class="badge b-nao">Não pagar</span>')+' <button class="btn-del" data-del-dda="'+x.id+'">×</button></td></tr>';
       });
     }
@@ -1226,6 +1226,7 @@ on('lista-dias','click',e=>{
 on('lista-dias','change',e=>{
   const t=e.target;
   if(t.dataset.ddaCat){const x=dda.find(i=>i.id===t.dataset.ddaCat);if(x){x.cat=t.value;addCat(t.value);saveState();renderDias();renderPreview();}}
+  if(t.dataset.ddaChave){const x=dda.find(i=>i.id===t.dataset.ddaChave);if(x){x.chave=t.value.trim();saveState();renderDias();renderPreview();}}
   if(t.dataset.pixCat){const p=pix.find(i=>i.id===t.dataset.pixCat);if(p){p.cat=t.value;if(t.value)addCat(t.value);saveState();renderDias();renderPreview();}}
   if(t.dataset.dfTipo){getFD(t.dataset.dfTipo).tipo=t.value;renderDias();}
   if(t.dataset.dfCat){getFD(t.dataset.dfCat).cat=t.value;renderDias();}
